@@ -481,11 +481,11 @@ body.hovering {
   transition: color 0.2s ease;
 }
 
-.project:hover .project-title {
+a.project:hover .project-title {
   transform: translateX(4px);
 }
 
-.project:hover .project-date {
+a.project:hover .project-date {
   color: var(--ink);
 }
 
