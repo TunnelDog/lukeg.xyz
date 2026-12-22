@@ -389,9 +389,15 @@ function createWordScene({ hero, canvas, text, middle, wordHeight, isHome }) {
     }
 
     const caption = hero.querySelector('.hero-caption');
+    // The script in each page's <head> holds the plain title back for a moment.
+    // If this took longer than that, the title is already on screen and being
+    // read, so the letters fade in over it instead of flying in from pieces.
+    const takesOver = !isHome && !document.documentElement.classList.contains('hero-pending');
     const showScene = () => {
-        hero.classList.add('has-hero-scene');
+        const swap = () => hero.classList.add('has-hero-scene');
         document.documentElement.classList.remove('hero-pending');
+        if (takesOver && !prefersReducedMotion) canvas.animate({ opacity: [0, 1] }, 300).onfinish = swap;
+        else swap();
     };
 
     fit();
@@ -427,7 +433,7 @@ function createWordScene({ hero, canvas, text, middle, wordHeight, isHome }) {
     renderer.compile(scene, camera);
 
     let introPlaying = false;
-    if (input.scroll < 0.5) {
+    if (input.scroll < 0.5 && !takesOver) {
         // Start as scattered shapes, seen from a low three-quarter angle.
         introPlaying = true;
         // Page titles do a smaller, quicker version that stays inside their box.

@@ -11,6 +11,8 @@ try {
     document.documentElement.classList.remove('hero-pending');
 }
 
-initAppIcons().catch(error => {
+try {
+    initAppIcons();
+} catch (error) {
     console.error('3D app icons failed to start, showing the plain images instead', error);
-});
+}

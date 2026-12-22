@@ -1,4 +1,4 @@
-import { el, prefersReducedMotion } from './dom.js';
+import { el, createSpoken, prefersReducedMotion } from './dom.js';
 import poems from './poems.json'; // written by tools/bundle.mjs from poetry/index.html
 
 const PAPER = '#e6e5df';
@@ -12,7 +12,7 @@ const wait = ms => new Promise(resolve => { setTimeout(resolve, ms); });
 // An ePaper screen that reflows text to fit, one page at a time.
 export function ereader(root) {
     const canvas = el('canvas', { 'aria-hidden': 'true' });
-    const spoken = el('p', { class: 'visually-hidden', role: 'status' });
+    const spoken = createSpoken();
     const key = (label, face, action) => el('button', { type: 'button', class: 'reader-key', 'aria-label': label, onclick: action }, face);
     const smaller = key('Smaller text', 'A\u2212', () => resizeText(-1));
     const larger = key('Larger text', 'A+', () => resizeText(1));
@@ -22,7 +22,7 @@ export function ereader(root) {
             key('Previous page', el('span', { class: 'chevron chevron-up' }), () => turn(-1)),
             key('Next page', el('span', { class: 'chevron chevron-down' }), () => turn(1)),
             smaller, larger)
-    ), spoken);
+    ), spoken.node);
 
     const ctx = canvas.getContext('2d');
     let size = 1;
@@ -103,9 +103,10 @@ export function ereader(root) {
 
     function announce() {
         const { title, lines } = pages[page];
-        spoken.textContent = `${title}, page ${page + 1} of ${pages.length}. ${lines.map(line => line.text).join(' ')}`;
-        smaller.disabled = size === 0;
-        larger.disabled = size === SIZES.length - 1;
+        spoken.say(`${title}, page ${page + 1} of ${pages.length}. ${lines.map(line => line.text).join(' ')}`);
+        // Not `disabled`, which would drop keyboard focus as the last size is reached.
+        smaller.setAttribute('aria-disabled', size === 0);
+        larger.setAttribute('aria-disabled', size === SIZES.length - 1);
     }
 
     // ePaper clears itself with a flash of inverted ink before a new page settles.
@@ -141,7 +142,9 @@ export function ereader(root) {
     }
 
     function resizeText(step) {
-        size = Math.min(Math.max(size + step, 0), SIZES.length - 1);
+        const next = Math.min(Math.max(size + step, 0), SIZES.length - 1);
+        if (next === size) return;
+        size = next;
         reflow();
         show();
     }

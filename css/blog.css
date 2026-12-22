@@ -6,7 +6,7 @@
 }
 
 .post-preview-image {
-  height: clamp(200px, 30vw, 340px);
+  aspect-ratio: 1600 / 677; /* the rackets' own shape, so neither gets cropped */
   margin-bottom: 24px;
   overflow: hidden;
   background: var(--surface);

@@ -1,5 +1,5 @@
 import { createScreen, CHAR_WIDTH } from './pixels.js';
-import { el } from './dom.js';
+import { el, createSpoken } from './dom.js';
 import wordBank from './word-bank.json';
 
 const WIDTH = 128;
@@ -14,19 +14,18 @@ function createFlipper(root, { label, keys }) {
     const button = key => {
         const face = key === 'ok' ? 'OK' : '';
         return keys[key]
-            ? el('button', { type: 'button', class: `key key-${key}`, 'aria-label': names[key], onclick: keys[key] }, face)
+            ? el('button', { type: 'button', class: `key key-${key}`, 'aria-label': names[key], onclick: keys[key] }, face, ...(key === 'back' ? [el('span', { class: 'key-reach' })] : []))
             : el('span', { class: `key key-${key}`, 'aria-hidden': 'true' }, face);
     };
-    // Screen readers get the screen's text here, since a canvas has none.
-    const spoken = el('p', { class: 'visually-hidden', role: 'status' });
+    const spoken = createSpoken();
 
     root.append(el('div', { class: 'flipper', role: 'group', 'aria-label': label },
         el('div', { class: 'flipper-bezel' }, canvas),
         el('div', { class: 'flipper-pad' }, ...['up', 'left', 'right', 'down', 'ok'].map(button)),
         button('back')
-    ), spoken);
+    ), spoken.node);
 
-    return { screen: createScreen(canvas, WIDTH, HEIGHT, PIXEL), say: text => { spoken.textContent = text; } };
+    return { screen: createScreen(canvas, WIDTH, HEIGHT, PIXEL), say: spoken.say };
 }
 
 // A port of cognizantflipper.c: the same grid, the same word bank and the same
@@ -53,11 +52,8 @@ export function cognizant(root) {
         label: 'Cognizant Flipper running on a Flipper Zero',
         keys: {
             ok() {
-                if (!lines) {
-                    lines = [''];
-                    draw();
-                    return;
-                }
+                // The first press shows a word too. An empty screen looks broken here.
+                if (!lines) lines = [''];
                 const word = words[Math.floor(Math.random() * words.length)];
                 const line = lines[lines.length - 1];
                 if (line.length + word.length + 1 > MAX_CHARS_PER_LINE) {

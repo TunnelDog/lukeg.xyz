@@ -10,15 +10,16 @@
   <link rel="icon" href="/images/favicon-48.png" sizes="48x48" type="image/png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="alternate" type="application/rss+xml" title="Luke Gamertsfelder's blog" href="/blog/feed.xml">
+  <!-- Holds the plain title back for a moment, in case the 3D one is about to appear.
+       Comes before the stylesheets because a script after them waits for them. -->
+  <script>
+    document.documentElement.classList.add('hero-pending');
+    setTimeout(function () { document.documentElement.classList.remove('hero-pending'); }, 600);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
   <link rel="stylesheet" href="/css/style.css">
-  <!-- Holds back the plain title while the 3D one loads, without ever leaving the page blank for long. -->
-  <script>
-    document.documentElement.classList.add('hero-pending');
-    setTimeout(function () { document.documentElement.classList.remove('hero-pending'); }, 4000);
-  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
