@@ -2,10 +2,17 @@ import { el } from './dom.js';
 
 // The kiosk step of the volunteer system: sign on the screen. The ink stays in
 // this canvas and is never sent anywhere.
+//
+// On phones the pad fills most of the screen's width, so a swipe that starts on
+// it has to keep scrolling the page. A tap, or a stroke that starts sideways,
+// switches the pad on; from then until it's left, every touch is ink.
+const DECIDE_DISTANCE = 8; // CSS pixels a touch moves before it counts as a stroke
+
 export function signature(root) {
     const canvas = el('canvas', { 'aria-label': 'Signature area', role: 'img' });
     const clear = el('button', { type: 'button', class: 'tablet-clear', onclick: reset }, 'Clear');
-    const pad = el('div', { class: 'tablet-screen' }, el('span', { class: 'tablet-hint', 'aria-hidden': 'true' }, 'Sign here'), canvas, clear);
+    const hint = el('span', { class: 'tablet-hint', 'aria-hidden': 'true' });
+    const pad = el('div', { class: 'tablet-screen' }, hint, canvas, clear);
     root.append(el('div', { class: 'tablet' }, pad));
 
     const ctx = canvas.getContext('2d');
@@ -59,24 +66,62 @@ export function signature(root) {
         drawSegment(stroke, stroke.length - 1);
     }
 
-    let current = null;
-    canvas.addEventListener('pointerdown', event => {
-        if (event.button !== 0) return;
-        event.preventDefault();
+    let active = false;
+    function setActive(value) {
+        active = value;
+        pad.classList.toggle('is-active', active);
+        hint.textContent = !active && window.matchMedia('(pointer: coarse)').matches ? 'Tap to sign' : 'Sign here';
+    }
+    setActive(false);
+
+    let current = null; // the stroke being drawn
+    let undecided = null; // a touch that may turn out to be a scroll
+
+    function begin(event) {
         canvas.setPointerCapture(event.pointerId);
         current = { id: event.pointerId, stroke: [] };
         strokes.push(current.stroke);
         addPoint(current.stroke, event);
         pad.classList.add('is-signed');
+    }
+
+    canvas.addEventListener('pointerdown', event => {
+        if (event.button !== 0) return;
+        if (event.pointerType === 'touch' && !active) {
+            undecided = [event];
+            return;
+        }
+        event.preventDefault();
+        begin(event);
     });
     canvas.addEventListener('pointermove', event => {
+        if (undecided && undecided[0].pointerId === event.pointerId) {
+            undecided.push(event);
+            const dx = Math.abs(event.clientX - undecided[0].clientX);
+            const dy = Math.abs(event.clientY - undecided[0].clientY);
+            if (dx <= dy || dx < DECIDE_DISTANCE) return;
+            const [first, ...rest] = undecided;
+            undecided = null;
+            setActive(true);
+            begin(first);
+            rest.forEach(sample => addPoint(current.stroke, sample));
+            return;
+        }
         if (!current || current.id !== event.pointerId) return;
         const samples = event.getCoalescedEvents ? event.getCoalescedEvents() : [];
         (samples.length ? samples : [event]).forEach(sample => addPoint(current.stroke, sample));
     });
-    const lift = () => { current = null; };
-    canvas.addEventListener('pointerup', lift);
-    canvas.addEventListener('pointercancel', lift);
+    canvas.addEventListener('pointerup', () => {
+        if (undecided) setActive(true); // it never moved far enough to be a stroke, so it was a tap
+        current = undecided = null;
+    });
+    canvas.addEventListener('pointercancel', () => { current = undecided = null; }); // the browser took it as a scroll
+
+    // Leaving the pad hands swipes back to the page.
+    document.addEventListener('pointerdown', event => { if (active && !pad.contains(event.target)) setActive(false); });
+    new IntersectionObserver(entries => {
+        if (active && !entries[entries.length - 1].isIntersecting) setActive(false);
+    }).observe(pad);
 
     function reset() {
         strokes = [];

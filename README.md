@@ -56,7 +56,8 @@ Use `npm run watch` to rebuild on every save.
   `blog/index.html`, `blog/feed.xml` and `sitemap.xml`.
 - **Add a 3D page title:** add the words to `WORDS` in `tools/bake-letters.mjs`,
   run `npm run bake` and `npm run bundle`, then copy the `title-scene` markup
-  from any page.
+  from any page. If the word is wider than "Poems", give it an `--advance` in
+  `css/style.css`, next to the one for "Get in touch".
 - **Add a project demo:** write it in `js/src/demos`, list it in `main.js`
   there, and put `<div class="demo" data-demo="name"></div>` in the project.
 

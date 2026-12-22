@@ -90,10 +90,13 @@
   background: none;
 }
 
-.key-up, .key-down { left: 8.25cqw; width: 9cqw; height: 7.8cqw; }
+/* Up and down each take half the ring, with OK on top. The arrows alone are
+   smaller than a fingertip on a phone. */
+.key-up, .key-down { left: 0; width: 100%; height: 50%; }
+.key-up { top: 0; align-items: start; padding-top: 2.7cqw; border-radius: 13cqw 13cqw 0 0; }
+.key-down { bottom: 0; align-items: end; padding-bottom: 2.7cqw; border-radius: 0 0 13cqw 13cqw; }
 .key-left, .key-right { top: 8.25cqw; width: 7.8cqw; height: 9cqw; }
-.key-up { top: 0; }
-.key-down { bottom: 0; }
+span.key { pointer-events: none; }
 .key-left { left: 0; }
 .key-right { right: 0; }
 
@@ -111,6 +114,7 @@
 span.key::before { opacity: 0.45; }
 
 .key-ok {
+  z-index: 1;
   left: 7.5cqw;
   top: 7.5cqw;
   width: 10.5cqw;
@@ -155,6 +159,13 @@ span.key::before { opacity: 0.45; }
   clip-path: polygon(100% 0, 100% 100%, 0 50%);
 }
 
+/* Lets a thumb land just outside the small back button. */
+.key-back .key-reach {
+  position: absolute;
+  inset: -2.2cqw;
+  border-radius: 50%;
+}
+
 .key-ok:active, .key-back:active {
   transform: translateY(0.5cqw);
   box-shadow: none;
@@ -179,7 +190,7 @@ button.key-down:active::before { transform: translateY(-0.4cqw) rotate(180deg); 
   overflow: hidden;
 }
 
-/* The line to sign on. */
+/* The line to sign on, with a form's usual X. */
 .tablet-screen::before {
   content: "";
   position: absolute;
@@ -189,11 +200,27 @@ button.key-down:active::before { transform: translateY(-0.4cqw) rotate(180deg); 
   border-bottom: 1.5px solid rgba(89, 87, 88, 0.4);
 }
 
+.tablet-screen::after {
+  content: "\00d7";
+  position: absolute;
+  left: 8cqw;
+  bottom: 13.4cqw;
+  font-family: var(--serif);
+  font-size: 10cqw;
+  line-height: 0.8;
+  color: var(--accent);
+  pointer-events: none;
+}
+
 .tablet-screen canvas {
   position: relative;
   cursor: crosshair;
-  touch-action: none; /* so signing doesn't scroll the page */
+  touch-action: pan-y pinch-zoom; /* swiping past still scrolls the page */
 }
+
+/* Tapped on a phone: now every touch is ink (js/src/demos/signature.js). */
+.is-active { box-shadow: inset 0 0 0 2px var(--accent); }
+.is-active canvas { touch-action: none; }
 
 .tablet-hint {
   position: absolute;
@@ -261,7 +288,7 @@ button.key-down:active::before { transform: translateY(-0.4cqw) rotate(180deg); 
 
 .reader-key:hover { background: var(--tint-strong); }
 .reader-key:active { transform: translateY(1px); }
-.reader-key:disabled { opacity: 0.4; cursor: default; background: #f0efec; }
+.reader-key[aria-disabled="true"] { opacity: 0.4; cursor: default; background: #f0efec; transform: none; }
 
 .chevron {
   width: 8px;

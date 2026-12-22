@@ -4,8 +4,9 @@ import { createStudioEnvironment } from './studio-env.js';
 // Turns each <a class="app-icon" data-texture=...> into a glossy 3D app
 // icon. The anchor stays the real link (so keyboard, middle-click and
 // cmd-click all behave normally); a plain click plays a short "press and
-// spin" first and then navigates. Each icon gets its own small renderer
-// that only runs while it's on screen. The canvas is only added once the
+// spin" first and then navigates. Each icon gets its own small renderer,
+// built as the icon nears the screen and running only while it's on it, so
+// loading the page doesn't pay for them. The canvas is only added once the
 // artwork has loaded, so if anything fails the plain <img> simply stays.
 
 const ICON_SIZE = 1;
@@ -62,7 +63,7 @@ function createIconGeometry() {
 
 const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-function setupIcon(anchor, geometry) {
+function setupIcon(anchor, geometry, onReady) {
     let renderer;
     try {
         renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -87,6 +88,7 @@ function setupIcon(anchor, geometry) {
         state.ready = true;
         resize();
         anchor.classList.add('is-3d');
+        onReady();
     }, undefined, () => {
         renderer.dispose();
     });
@@ -222,7 +224,13 @@ function updateIcon(state, time) {
     state.renderer.render(state.scene, state.camera);
 }
 
+let localTextures;
 function loadLocalTextures() {
+    localTextures = localTextures || requestLocalTextures();
+    return localTextures;
+}
+
+function requestLocalTextures() {
     if (window.location.protocol !== 'file:') return Promise.resolve();
     return new Promise(resolve => {
         const script = document.createElement('script');
@@ -232,32 +240,55 @@ function loadLocalTextures() {
     });
 }
 
-export async function initAppIcons() {
-    const anchors = document.querySelectorAll('.app-icon[data-texture]');
-    if (!anchors.length) return;
+// Resolves when the browser has a moment to spare, so icons that arrive
+// together are built one at a time between frames.
+const idle = () => new Promise(resolve => {
+    if (window.requestIdleCallback) window.requestIdleCallback(resolve, { timeout: 500 });
+    else setTimeout(resolve, 50); // Safari
+});
 
-    await loadLocalTextures();
+export function initAppIcons() {
+    const icons = new Map(); // anchor -> icon
+    let geometry = null;
+    let running = false;
 
-    const geometry = createIconGeometry();
-    const icons = Array.from(anchors).map(anchor => setupIcon(anchor, geometry)).filter(Boolean);
+    function loop() {
+        const active = [...icons.values()].filter(icon => icon.ready && (icon.visible || icon.pressStart !== null));
+        running = active.length > 0;
+        if (!running) return;
+        requestAnimationFrame(loop);
+        const time = performance.now() * 0.001;
+        active.forEach(icon => updateIcon(icon, time));
+    }
+    const wake = () => { if (!running) loop(); };
 
     const visibility = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            const icon = icons.find(item => item.anchor === entry.target);
-            if (icon) icon.visible = entry.isIntersecting;
-        });
+        entries.forEach(entry => { icons.get(entry.target).visible = entry.isIntersecting; });
+        wake();
     }, { rootMargin: '100px' });
-    icons.forEach(icon => visibility.observe(icon.anchor));
+
+    let queue = Promise.resolve();
+
+    async function build(anchor) {
+        await loadLocalTextures();
+        await idle();
+        geometry = geometry || createIconGeometry();
+        const icon = setupIcon(anchor, geometry, wake);
+        if (!icon) return;
+        icons.set(anchor, icon);
+        visibility.observe(anchor);
+    }
+
+    const approaching = new IntersectionObserver(entries => {
+        entries.filter(entry => entry.isIntersecting).forEach(({ target }) => {
+            approaching.unobserve(target);
+            queue = queue.then(() => build(target)).catch(error => {
+                console.error('A 3D app icon failed to start, showing its plain image instead', error);
+            });
+        });
+    }, { rootMargin: '500px' });
+    document.querySelectorAll('.app-icon[data-texture]').forEach(anchor => approaching.observe(anchor));
 
     // Back/forward cache can restore the page mid-spin; reset so it isn't stuck.
     window.addEventListener('pageshow', () => icons.forEach(icon => { icon.pressStart = null; }));
-
-    function loop() {
-        requestAnimationFrame(loop);
-        const time = performance.now() * 0.001;
-        icons.forEach(icon => {
-            if (icon.ready && (icon.visible || icon.pressStart !== null)) updateIcon(icon, time);
-        });
-    }
-    loop();
 }

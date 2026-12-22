@@ -10,4 +10,19 @@ export function el(tag, props = {}, ...children) {
     return node;
 }
 
+// Text only for screen readers, standing in for what a canvas shows. It turns
+// into a live region after its first text, so loading the page announces nothing
+// and pressing a button announces the change.
+export function createSpoken() {
+    const node = el('p', { class: 'visually-hidden' });
+    return {
+        node,
+        say(text) {
+            const first = !node.firstChild;
+            node.textContent = text;
+            if (first) node.setAttribute('role', 'status');
+        }
+    };
+}
+
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
