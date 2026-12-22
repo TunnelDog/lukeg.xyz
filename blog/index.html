@@ -1,79 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Blog - Luke G</title>
   <meta name="description" content="Read Luke Gamertsfelder's thoughts on technology, development, and more.">
+  <link rel="canonical" href="https://www.lukeg.xyz/blog/index.html">
+  <meta property="og:site_name" content="Luke Gamertsfelder">
   <meta property="og:title" content="Blog - Luke G">
   <meta property="og:description" content="Read Luke Gamertsfelder's thoughts on technology, development, and more.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.lukeg.xyz/blog/index.html">
-  <meta property="og:image" content="https://www.lukeg.xyz/blog/images/supreme_yonex.jpeg">
+  <meta property="og:image" content="https://www.lukeg.xyz/images/social-card.png">
+  <meta property="og:image:alt" content="Luke G in large blue 3D letters">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Blog - Luke G">
-  <meta name="twitter:description" content="Read Luke Gamertsfelder's thoughts on technology, development, and more.">
-  <meta name="twitter:image" content="https://www.lukeg.xyz/blog/images/supreme_yonex.jpeg">
-  <link rel="icon" type="image/x-icon" href="../images/icon.png">
-  <link rel="stylesheet" href="../css/style.css" />
-  <link rel="stylesheet" href="../css/blog.css" />
+  <meta name="theme-color" content="#fafaf9">
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../images/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+  <link rel="alternate" type="application/rss+xml" title="Luke Gamertsfelder's blog" href="../blog/feed.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/blog.css">
+  <!-- Holds back the plain title while the 3D one loads, without ever leaving the page blank for long. -->
+  <script>
+    document.documentElement.classList.add('hero-pending');
+    setTimeout(function () { document.documentElement.classList.remove('hero-pending'); }, 4000);
+  </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="header" id="navbar">
-    <a href="../index.html#home" class="brand">Luke Gamertsfelder</a>
-    <nav class="navbar">
-      <a href="../index.html#about" class="nav-link">About</a>
-      <a href="../index.html#projects" class="nav-link">Work</a>
+    <a href="../index.html#home" class="brand" aria-label="Luke Gamertsfelder, home"><span class="brand-full">Luke Gamertsfelder</span><span class="brand-short">Luke G</span></a>
+    <nav class="navbar" aria-label="Main">
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#projects">Work</a>
       <a href="../blog/index.html" class="active" aria-current="page">Blog</a>
       <a href="../contact/contact.html">Contact</a>
     </nav>
   </header>
 
-  <main class="blog-container">
-    <h1>Blog</h1>
-    <p class="blog-intro">Thoughts on technology, development, and everything in between.</p>
-    
-    <div class="blog-listing">
-      <a href="../blog/tennis/supreme-kith-collaborations.html" class="blog-preview-link">
-        <article class="blog-preview">
-          <div class="blog-preview-image">
-            <img src="../blog/images/supreme_yonex.jpeg" alt="Supreme x Yonex tennis racket" loading="lazy">
-          </div>
-          <div class="blog-preview-content">
-            <div class="blog-category">Tennis</div>
-            <h2>The Tennis Racket Craze: Supreme and Kith's Latest Collaborations</h2>
-            <div class="blog-meta">
-              <span class="blog-date">June 16, 2025</span>
-              <span class="blog-read-time">5 min read</span>
-            </div>
-            <p class="blog-excerpt">On Monday, February 17th, 2025, streetwear brand Supreme announced a collaboration with the popular tennis company Yonex. They're set to release an EZONE model frame in both red and black...</p>
-            <span class="read-more">Read More →</span>
-          </div>
-        </article>
-      </a>
+  <main id="main" class="page">
+    <div class="title-scene" data-word="Blog">
+      <canvas aria-hidden="true"></canvas>
+      <h1>Blog</h1>
+    </div>
+    <p class="page-intro">Thoughts on technology, development, and everything in between.</p>
 
-      <a href="../blog/tennis/supreme-drop-disaster.html" class="blog-preview-link">
-        <article class="blog-preview">
-          <div class="blog-preview-image">
-            <img src="../blog/images/tennisballs.jpg" alt="Kith for Wilson tennis balls" loading="lazy">
-          </div>
-          <div class="blog-preview-content">
-            <div class="blog-category">Tennis</div>
-            <h2>The Drop Disaster</h2>
-            <div class="blog-meta">
-              <span class="blog-date">June 20, 2025</span>
-              <span class="blog-read-time">4 min read</span>
-            </div>
-            <p class="blog-excerpt">Today I write to you feeling... broken. Something I had been looking forward to for months vanished just as I thought I had it. I'm talking about the Supreme racket, of course...</p>
-            <span class="read-more">Read More →</span>
-          </div>
-        </article>
-      </a>
-
-      <!-- More blog previews will be added here as you create more articles -->
+    <div class="post-list">
+      <!-- Newest first. Add new posts to feed.xml and ../sitemap.xml too. -->
+      <article class="section-grid post-preview">
+        <p class="section-label"><time datetime="2025-06-20">June 20, 2025</time><span>4 min read</span></p>
+        <div class="section-body">
+          <div class="post-preview-image"><img src="images/tennisballs.webp" alt="" width="1200" height="1200"></div>
+          <h2 class="app-title"><a href="tennis/supreme-drop-disaster.html">The Drop Disaster</a></h2>
+          <p class="app-desc">Today I write to you feeling... broken. Something I had been looking forward to for months vanished just as I thought I had it. I'm talking about the Supreme racket, of course...</p>
+          <span class="text-link" aria-hidden="true">Read the post</span>
+        </div>
+      </article>
+      <article class="section-grid post-preview">
+        <p class="section-label"><time datetime="2025-06-16">June 16, 2025</time><span>5 min read</span></p>
+        <div class="section-body">
+          <div class="post-preview-image"><img src="images/supreme_yonex.webp" alt="" width="1600" height="677" loading="lazy"></div>
+          <h2 class="app-title"><a href="tennis/supreme-kith-collaborations.html">The Tennis Racket Craze: Supreme and Kith's Latest Collaborations</a></h2>
+          <p class="app-desc">On Monday, February 17th, 2025, streetwear brand Supreme announced a collaboration with the popular tennis company Yonex. They're set to release an EZONE model frame in both red and black...</p>
+          <span class="text-link" aria-hidden="true">Read the post</span>
+        </div>
+      </article>
     </div>
   </main>
 
-  <script src="../blog/script.js"></script>
+  <footer class="site-footer">
+    <span>&copy; 2026 Luke Gamertsfelder</span>
+    <nav class="footer-links" aria-label="More">
+      <a href="../blog/index.html">Blog</a>
+      <a href="../poetry/index.html">Poetry</a>
+      <a href="https://github.com/TunnelDog" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/luke-gamertsfelder-0436962bb" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.youtube.com/@Luke-dt4jn" target="_blank" rel="noopener">YouTube</a>
+    </nav>
+    <a class="footer-contact" href="../contact/contact.html">Get in touch <span aria-hidden="true">&rarr;</span></a>
+  </footer>
+
+  <script src="../js/nav-scroll.js"></script>
+  <script src="../js/dist/site.js"></script>
 </body>
-</html> 
+</html>

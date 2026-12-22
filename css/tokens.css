@@ -1,6 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap');
-
-/* The site's palette and type. Every page's stylesheet starts from this file. */
+/* The site's palette and type. Every page's stylesheet starts from this file.
+   The fonts load from a <link> in each page's <head>, which is quicker than an
+   @import here because the browser finds it straight away. */
 :root {
   /* Palette */
   --charcoal: #595758;

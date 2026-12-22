@@ -1,10 +1,12 @@
 // Generates js/src/hero/letters.json from the Anton font: one set of outline
-// points per letter, so the bundle needs no font parser at runtime.
+// points per letter, plus the spacing of each word that uses them, so the
+// bundle needs no font parser at runtime. Add a page title to WORDS to be able
+// to use it as a 3D title.
 // Run with: npm run bake (from tools/)
 import { readFileSync, writeFileSync } from 'node:fs';
 import opentype from 'opentype.js';
 
-const TEXT = 'Luke G';
+const WORDS = ['Luke G', 'Blog', 'Poems', 'Get in touch', '404'];
 const FONT_FILE = new URL('./node_modules/@fontsource/anton/files/anton-latin-400-normal.woff', import.meta.url);
 const OUTPUT = new URL('../js/src/hero/letters.json', import.meta.url);
 const OUTER_POINTS = 220;
@@ -123,43 +125,56 @@ function resample(raw, count) {
 const round = n => Math.round((n / em) * 10000) / 10000;
 const toPairs = points => points.flatMap(p => [round(p.x), round(p.y)]);
 
-const glyphs = font.stringToGlyphs(TEXT);
-const letters = [];
-let spaceAdvance = 0;
-
-glyphs.forEach((glyph, i) => {
-    const kerning = i < glyphs.length - 1 ? font.getKerningValue(glyph, glyphs[i + 1]) : 0;
-    const advance = (glyph.advanceWidth + kerning) / em;
-    const char = TEXT[i];
-    if (char === ' ') { spaceAdvance = advance; return; }
-
-    const contours = flatten(glyph.getPath(0, 0, em).commands).map(c => {
-        // getPath flips y for canvas; flatten flips it back so y points up.
-        return c.map(p => ({ x: p.x, y: p.y }));
-    });
-    const ranked = contours
-        .map(c => ({ points: c, area: signedArea(c) }))
+// A glyph is one or more solid parts ("i" has a stem and a dot), each with its
+// own holes. Letter outlines wind one way and holes the other.
+function bakeGlyph(glyph) {
+    const contours = flatten(glyph.getPath(0, 0, em).commands)
+        .map(points => ({ points, area: signedArea(points) }))
         .sort((a, b) => Math.abs(b.area) - Math.abs(a.area));
+    const solidSign = Math.sign(contours[0].area);
 
-    const outer = resample(ranked[0].area > 0 ? ranked[0].points : [...ranked[0].points].reverse(), OUTER_POINTS);
-    const holes = ranked.slice(1).map(h =>
-        resample(h.area < 0 ? h.points : [...h.points].reverse(), HOLE_POINTS)
-    );
-
-    letters.push({
-        char,
-        advance: Math.round(advance * 10000) / 10000,
-        spaceBefore: Math.round(spaceAdvance * 10000) / 10000,
-        outer: toPairs(outer),
-        holes: holes.map(toPairs)
+    const box = points => {
+        const xs = points.map(p => p.x), ys = points.map(p => p.y);
+        return { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) };
+    };
+    const parts = contours
+        .filter(c => Math.sign(c.area) === solidSign)
+        .map(c => ({ ...c, box: box(c.points), holes: [] }));
+    contours.filter(c => Math.sign(c.area) !== solidSign).forEach(hole => {
+        const b = box(hole.points);
+        const owner = parts.find(({ box: o }) =>
+            b.left >= o.left && b.right <= o.right && b.bottom >= o.bottom && b.top <= o.top);
+        (owner || parts[0]).holes.push(hole);
     });
-    spaceAdvance = 0;
-});
 
-writeFileSync(OUTPUT, JSON.stringify({ text: TEXT, letters }));
-for (const l of letters) {
-    const ys = l.outer.filter((_, i) => i % 2);
-    const xs = l.outer.filter((_, i) => i % 2 === 0);
-    console.log(l.char, 'advance', l.advance, 'space', l.spaceBefore, 'holes', l.holes.length,
-        'x', Math.min(...xs), Math.max(...xs), 'y', Math.min(...ys), Math.max(...ys), 'pts', l.outer.length / 2);
+    return parts.map(part => ({
+        outer: toPairs(resample(part.area > 0 ? part.points : [...part.points].reverse(), OUTER_POINTS)),
+        holes: part.holes.map(h => toPairs(resample(h.area < 0 ? h.points : [...h.points].reverse(), HOLE_POINTS)))
+    }));
+}
+
+const four = n => Math.round(n * 10000) / 10000;
+const glyphData = {};
+const words = {};
+
+for (const text of WORDS) {
+    const glyphs = font.stringToGlyphs(text);
+    let spaceAdvance = 0;
+    words[text] = [];
+    glyphs.forEach((glyph, i) => {
+        const kerning = i < glyphs.length - 1 ? font.getKerningValue(glyph, glyphs[i + 1]) : 0;
+        const advance = (glyph.advanceWidth + kerning) / em;
+        const char = text[i];
+        if (char === ' ') { spaceAdvance = advance; return; }
+        glyphData[char] ??= bakeGlyph(glyph);
+        words[text].push({ char, advance: four(advance), spaceBefore: four(spaceAdvance) });
+        spaceAdvance = 0;
+    });
+}
+
+writeFileSync(OUTPUT, JSON.stringify({ words, glyphs: glyphData }));
+for (const [char, parts] of Object.entries(glyphData)) {
+    const ys = parts.flatMap(p => p.outer.filter((_, i) => i % 2));
+    console.log(char, 'parts', parts.length, 'holes', parts.map(p => p.holes.length).join(','),
+        'y', Math.min(...ys), Math.max(...ys));
 }

@@ -1,0 +1,307 @@
+/* The working project demos on the home page. js/src/demos builds the markup.
+   Sizes are in cqw, a hundredth of the demo's own width, so every device
+   scales as one piece. */
+.demo {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 400px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.demo:empty { display: none; }
+
+@media (min-width: 900px) {
+  .demo { justify-self: end; }
+}
+
+.demo canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.demo-caption {
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.demo-caption a {
+  color: var(--ink);
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 3px;
+}
+
+/* The same soft shadow as the app icons above. */
+.flipper, .reader, .tablet, .oled {
+  position: relative;
+  box-shadow: 0 18px 30px -14px rgba(89, 87, 88, 0.45);
+}
+
+.demo button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* --- Flipper Zero --- */
+.flipper {
+  height: 42cqw;
+  background: var(--surface);
+  border: 1px solid rgba(89, 87, 88, 0.22);
+  border-radius: 6cqw 11cqw 13cqw 6cqw;
+}
+
+.flipper-bezel {
+  position: absolute;
+  left: 3.6cqw;
+  top: 4cqw;
+  width: 62cqw;
+  height: 33.4cqw;
+  padding: 2.2cqw 2cqw;
+  background: #262422;
+  border-radius: 3.4cqw;
+}
+
+.flipper-bezel canvas {
+  background: #ff8a1f;
+  border: 1cqw solid #ff8a1f; /* the lit edge around the pixels */
+  border-radius: 0.6cqw;
+  image-rendering: pixelated;
+}
+
+.flipper-pad {
+  position: absolute;
+  left: 69cqw;
+  top: 3.6cqw;
+  width: 25.5cqw;
+  height: 25.5cqw;
+  border-radius: 50%;
+  background: #ff8a1f;
+}
+
+.key {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.key-up, .key-down { left: 8.25cqw; width: 9cqw; height: 7.8cqw; }
+.key-left, .key-right { top: 8.25cqw; width: 7.8cqw; height: 9cqw; }
+.key-up { top: 0; }
+.key-down { bottom: 0; }
+.key-left { left: 0; }
+.key-right { right: 0; }
+
+.key-up::before, .key-down::before, .key-left::before, .key-right::before {
+  content: "";
+  width: 3.4cqw;
+  height: 2.4cqw;
+  background: #8a4100;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.key-down::before { transform: rotate(180deg); }
+.key-left::before { transform: rotate(-90deg); }
+.key-right::before { transform: rotate(90deg); }
+span.key::before { opacity: 0.45; }
+
+.key-ok {
+  left: 7.5cqw;
+  top: 7.5cqw;
+  width: 10.5cqw;
+  height: 10.5cqw;
+  border-radius: 50%;
+  font-size: 3.3cqw;
+  font-weight: 600;
+  color: #262422;
+  background: var(--surface);
+  box-shadow: 0 0.5cqw 0 #c96400;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.key-back {
+  right: 5cqw;
+  bottom: 3.2cqw;
+  width: 8.6cqw;
+  height: 8.6cqw;
+  border-radius: 50%;
+  background: #262422;
+  box-shadow: 0 0.5cqw 0 #a5a3a1;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.key-back::before {
+  content: "";
+  width: 3cqw;
+  height: 2.1cqw;
+  border: 0.55cqw solid #fff;
+  border-left: 0;
+  border-radius: 0 1.2cqw 1.2cqw 0;
+}
+
+.key-back::after {
+  content: "";
+  position: absolute;
+  left: 2cqw;
+  top: 2.3cqw;
+  width: 1.7cqw;
+  height: 2cqw;
+  background: #fff;
+  clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+
+.key-ok:active, .key-back:active {
+  transform: translateY(0.5cqw);
+  box-shadow: none;
+}
+
+button.key-up:hover::before, button.key-down:hover::before { background: #4a2300; }
+button.key-up:active::before { transform: translateY(0.4cqw); }
+button.key-down:active::before { transform: translateY(-0.4cqw) rotate(180deg); }
+
+/* --- Signature kiosk --- */
+.tablet {
+  padding: 3.4cqw;
+  background: #2f2d2e;
+  border-radius: 5cqw;
+}
+
+.tablet-screen {
+  position: relative;
+  height: 46cqw;
+  background: var(--surface);
+  border-radius: 2cqw;
+  overflow: hidden;
+}
+
+/* The line to sign on. */
+.tablet-screen::before {
+  content: "";
+  position: absolute;
+  left: 8cqw;
+  right: 8cqw;
+  bottom: 13cqw;
+  border-bottom: 1.5px solid rgba(89, 87, 88, 0.4);
+}
+
+.tablet-screen canvas {
+  position: relative;
+  cursor: crosshair;
+  touch-action: none; /* so signing doesn't scroll the page */
+}
+
+.tablet-hint {
+  position: absolute;
+  left: 8cqw;
+  bottom: 6.4cqw;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.demo .tablet-clear {
+  position: absolute;
+  right: 5.5cqw;
+  bottom: 3.4cqw;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  visibility: hidden;
+}
+
+.is-signed .tablet-clear { visibility: visible; }
+.demo .tablet-clear:hover { background: var(--tint); }
+
+/* --- E-reader --- */
+.reader {
+  display: flex;
+  gap: 2.6cqw;
+  padding: 3.6cqw 2.6cqw 3.6cqw 3.6cqw;
+  background: var(--surface);
+  border: 1px solid rgba(89, 87, 88, 0.22);
+  border-radius: 4cqw;
+}
+
+.reader-screen {
+  flex: 1;
+  height: 56cqw;
+  background: #e6e5df;
+  border-radius: 1cqw;
+  box-shadow: inset 0 0 0 1px rgba(43, 42, 40, 0.16);
+  overflow: hidden;
+}
+
+.reader-keys {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 2cqw;
+  width: 10.5cqw;
+}
+
+.reader-key {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  background: #f0efec;
+  border: 1px solid rgba(89, 87, 88, 0.2);
+  border-radius: 1.8cqw;
+  transition: background-color 0.15s ease;
+}
+
+.reader-key:hover { background: var(--tint-strong); }
+.reader-key:active { transform: translateY(1px); }
+.reader-key:disabled { opacity: 0.4; cursor: default; background: #f0efec; }
+
+.chevron {
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 1.75px 0 0 1.75px;
+  transform: translateY(2px) rotate(45deg);
+}
+
+.chevron-down { transform: translateY(-2px) rotate(225deg); }
+
+/* --- GPS clock --- */
+.oled {
+  padding: 7cqw 6cqw;
+  background: #24439a;
+  border-radius: 2cqw;
+}
+
+/* Mounting holes in the corners of the board. */
+.oled::before {
+  --hole: radial-gradient(circle, var(--bg) 1.15cqw, #d9b860 1.25cqw 1.9cqw, transparent 2cqw);
+  content: "";
+  position: absolute;
+  inset: 1cqw;
+  background:
+    var(--hole) left top / 5cqw 5cqw,
+    var(--hole) right top / 5cqw 5cqw,
+    var(--hole) left bottom / 5cqw 5cqw,
+    var(--hole) right bottom / 5cqw 5cqw;
+  background-repeat: no-repeat;
+}
+
+.oled-glass {
+  height: 27cqw;
+  padding: 3cqw 3cqw;
+  background: #07080c;
+  border-radius: 0.8cqw;
+}
+
+.oled-glass canvas {
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 5px rgba(150, 205, 255, 0.5));
+}

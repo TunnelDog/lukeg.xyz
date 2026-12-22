@@ -1,41 +1,66 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Poetry</title>
-    <meta name="description" content="A collection of poems, featuring works from renowned poets and original compositions by Luke Gamertsfelder.">
-    <meta property="og:title" content="Poetry - Luke G">
-    <meta property="og:description" content="A collection of poems, featuring works from renowned poets and original compositions by Luke Gamertsfelder.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://www.lukeg.xyz/poetry/index.html">
-    <meta property="og:image" content="https://www.lukeg.xyz/images/icon.png">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Poetry - Luke G">
-    <meta name="twitter:description" content="A collection of poems, featuring works from renowned poets and original compositions by Luke Gamertsfelder.">
-    <meta name="twitter:image" content="https://www.lukeg.xyz/images/icon.png">
-    <link rel="icon" type="image/x-icon" href="../images/icon.png">
-    <link rel="stylesheet" href="../css/style.css" />
-    <link rel="stylesheet" href="../poetry/style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poetry - Luke G</title>
+  <meta name="description" content="A collection of poems, featuring works from renowned poets and original compositions by Luke Gamertsfelder.">
+  <link rel="canonical" href="https://www.lukeg.xyz/poetry/index.html">
+  <meta property="og:site_name" content="Luke Gamertsfelder">
+  <meta property="og:title" content="Poetry - Luke G">
+  <meta property="og:description" content="A collection of poems, featuring works from renowned poets and original compositions by Luke Gamertsfelder.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.lukeg.xyz/poetry/index.html">
+  <meta property="og:image" content="https://www.lukeg.xyz/images/social-card.png">
+  <meta property="og:image:alt" content="Luke G in large blue 3D letters">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#fafaf9">
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../images/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+  <link rel="alternate" type="application/rss+xml" title="Luke Gamertsfelder's blog" href="../blog/feed.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../poetry/style.css">
+  <!-- Holds back the plain title while the 3D one loads, without ever leaving the page blank for long. -->
+  <script>
+    document.documentElement.classList.add('hero-pending');
+    setTimeout(function () { document.documentElement.classList.remove('hero-pending'); }, 4000);
+  </script>
 </head>
 <body>
-    <header class="header" id="navbar">
-    <a href="../index.html#home" class="brand">Luke Gamertsfelder</a>
-    <nav class="navbar">
-      <a href="../index.html#about" class="nav-link">About</a>
-      <a href="../index.html#projects" class="nav-link">Work</a>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="header" id="navbar">
+    <a href="../index.html#home" class="brand" aria-label="Luke Gamertsfelder, home"><span class="brand-full">Luke Gamertsfelder</span><span class="brand-short">Luke G</span></a>
+    <nav class="navbar" aria-label="Main">
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#projects">Work</a>
       <a href="../blog/index.html">Blog</a>
       <a href="../contact/contact.html">Contact</a>
     </nav>
   </header>
 
-      <div class="container">
-        <h1>Poems</h1>
-        <div>A collection of poems, featuring works from renowned poets and original compositions.</div>
+  <main id="main" class="page">
+    <div class="title-scene" data-word="Poems">
+      <canvas aria-hidden="true"></canvas>
+      <h1>Poems</h1>
+    </div>
+    <div class="page-intro poems-intro">
+      <p>A collection of poems, featuring works from renowned poets and original compositions.</p>
+      <button type="button" class="pill" data-randomize hidden>Randomize</button>
+    </div>
 
-        <div class="poem">
-          <div class="poem-title">The Golden Tomorrow</div>
-          <div class="poem-content">
+    <!-- Mark your own poems data-own: the home page's e-reader shows those.
+         Run npm run bundle in tools/ after changing them. -->
+    <div class="poem-list">
+      <article class="poem" id="the-golden-tomorrow" data-own>
+        <p class="section-label"><span>Luke Gamertsfelder</span><span>November 12, 2025</span></p>
+        <div class="section-body">
+          <h2 class="app-title">The Golden Tomorrow</h2>
+          <div class="poem-text">
             Repetition — the seed of boredom.<br>
             Verdure hums softly beside me,<br>
             hammock heads swaying,<br>
@@ -51,21 +76,17 @@
             By the time our buds bow to the wind,<br>
             winter will already be in bloom.
           </div>
-
-          <figure class="poem-image">
-            <img src="../poetry/assests/hammockhead.jpg" alt="Hammock Head" loading="lazy">
-              <figcaption class="image-caption">
-                “Hammock Head” — <a href="https://www.instagram.com/agamertsfelder/?hl=en" target="_blank">Allison Gamertsfelder
-      </a>
-    </figcaption>
-  </figure>
-
-  <div class="poem-date">Luke Gamertsfelder; November 12, 2025</div>
-</div>
-
-        <div class="poem">
-          <div class="poem-title">Unfortunate Coincidence</div>
-          <div class="poem-content">
+          <figure>
+            <img src="assests/hammockhead.webp" alt="A red and white longhorn standing in dry scrubland" width="1200" height="900" loading="lazy">
+            <figcaption>“Hammock Head” — <a href="https://www.instagram.com/agamertsfelder/?hl=en" target="_blank" rel="noopener">Allison Gamertsfelder</a></figcaption>
+          </figure>
+        </div>
+      </article>
+      <article class="poem" id="unfortunate-coincidence">
+        <p class="section-label"><span>Dorothy Parker</span><span>1926</span></p>
+        <div class="section-body">
+          <h2 class="app-title">Unfortunate Coincidence</h2>
+          <div class="poem-text">
             By the time you swear you’re his,<br>
             Shivering and sighing,<br>
             And he vows his passion is<br>
@@ -73,12 +94,13 @@
             Lady, make a note of this:<br>
             One of you is lying.
           </div>
-          <div class="poem-date">Dorothy Parker, 1893</div>
         </div>
-
-        <div class="poem">
-          <div class="poem-title">Uncertainty</div>
-          <div class="poem-content">
+      </article>
+      <article class="poem" id="uncertainty" data-own>
+        <p class="section-label"><span>Luke Gamertsfelder</span><span>October 29, 2024</span></p>
+        <div class="section-body">
+          <h2 class="app-title">Uncertainty</h2>
+          <div class="poem-text">
             A test composed by my sluggishness,<br>
             Monitored by indulgence.<br>
             Multiple choices follow each question,<br>
@@ -88,12 +110,13 @@
             I will not deject myself—<br>
             The choice was likely wrong to begin with.
           </div>
-          <div class="poem-date">Luke Gamertsfelder; October 29, 2024</div>
         </div>
-
-        <div class="poem">
-          <div class="poem-title">Planning Ahead</div>
-          <div class="poem-content">
+      </article>
+      <article class="poem" id="planning-ahead" data-own>
+        <p class="section-label"><span>Luke Gamertsfelder</span><span>September 23, 2024</span></p>
+        <div class="section-body">
+          <h2 class="app-title">Planning Ahead</h2>
+          <div class="poem-text">
             My week at a glance,<br>
             Convenient on a calendar.<br>
             I never scheduled my playdates,<br>
@@ -101,45 +124,49 @@
             Maintaining the cumbersome conformity,<br>
             Reaching back to youth,<br>
             Let’s all follow suit, and<br>
-            Add a randomize button!
+            Add a <button type="button" class="poem-randomize" data-randomize>randomize button</button>!
           </div>
-          <div class="poem-date">Luke Gamertsfelder; September 23, 2024</div>
         </div>
-
-        <div class="poem">
-          <div class="poem-title">Separation</div>
-          <div class="poem-content">
+      </article>
+      <article class="poem" id="separation">
+        <p class="section-label"><span>W. S. Merwin</span><span>Downtown 6 Train</span></p>
+        <div class="section-body">
+          <h2 class="app-title">Separation</h2>
+          <div class="poem-text">
             Your absence has gone through me<br>
             Like thread through a needle.<br>
             Everything I do is stitched with its color.
           </div>
-          <div class="poem-date">W. S. Merwin; Downtown 6 Train</div>
         </div>
-
-        <div class="poem">
-          <div class="poem-title">Timeless Intentions Haiku</div>
-          <div class="poem-content">
+      </article>
+      <article class="poem" id="timeless-intentions-haiku" data-own>
+        <p class="section-label"><span>Luke Gamertsfelder</span><span>May 29, 2024</span></p>
+        <div class="section-body">
+          <h2 class="app-title">Timeless Intentions Haiku</h2>
+          <div class="poem-text">
             Let us build today,<br>
             On tomorrow's intentions,<br>
             Embracing our fate.
           </div>
-          <div class="poem-date">Luke Gamertsfelder; May 29, 2024</div>
         </div>
-          
-        <div class="poem">
-          <div class="poem-title">The Underachiever</div>
-          <div class="poem-content">
+      </article>
+      <article class="poem" id="the-underachiever" data-own>
+        <p class="section-label"><span>Luke Gamertsfelder</span><span>March 2, 2024</span></p>
+        <div class="section-body">
+          <h2 class="app-title">The Underachiever</h2>
+          <div class="poem-text">
             Humanity depletes its natural resource,<br>
             As the children wind up their toys.<br>
             Marmots disregard their past treasures, while<br>
             The idle man waits for his interview.
           </div>
-          <div class="poem-date">Luke Gamertsfelder; March 2, 2024</div>
         </div>
-      
-        <div class="poem">
-          <div class="poem-title">Fireproof</div>
-          <div class="poem-content">
+      </article>
+      <article class="poem" id="fireproof">
+        <p class="section-label"><span>Joe Hills</span><span>July 18, 2022</span><a href="https://joehills.net/category/poetry/" target="_blank" rel="noopener">joehills.net</a></p>
+        <div class="section-body">
+          <h2 class="app-title">Fireproof</h2>
+          <div class="poem-text">
             My candles can’t burn down<br>
             Any more.<br>
             They can’t burn anything down,<br>
@@ -148,7 +175,6 @@
             Less and less…<br>
             Dimmer and dimmer…<br>
             As their batteries discharge.<br><br>
-
             I only replace them,<br>
             The batteries, I mean,<br>
             When you visit.<br>
@@ -156,10 +182,25 @@
             Each night is dimmer and dimmer.<br>
             Until I am alone in the dark.
           </div>
-          <div class="poem-date">Joe Hills; July 18, 2022 <a href="https://joehills.net/category/poetry/" target="_blank">joehills.net</a></div>
         </div>
-      
-      </div>
-      <script src="script.js"></script>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 Luke Gamertsfelder</span>
+    <nav class="footer-links" aria-label="More">
+      <a href="../blog/index.html">Blog</a>
+      <a href="../poetry/index.html">Poetry</a>
+      <a href="https://github.com/TunnelDog" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/luke-gamertsfelder-0436962bb" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.youtube.com/@Luke-dt4jn" target="_blank" rel="noopener">YouTube</a>
+    </nav>
+    <a class="footer-contact" href="../contact/contact.html">Get in touch <span aria-hidden="true">&rarr;</span></a>
+  </footer>
+
+  <script src="../js/nav-scroll.js"></script>
+  <script src="../poetry/script.js"></script>
+  <script src="../js/dist/site.js"></script>
 </body>
 </html>

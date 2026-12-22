@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Luke Gamertsfelder's blog</title>
+    <link>https://www.lukeg.xyz/blog/index.html</link>
+    <atom:link href="https://www.lukeg.xyz/blog/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Thoughts on technology, development, and everything in between.</description>
+    <language>en-us</language>
+    <item>
+      <title>The Drop Disaster</title>
+      <link>https://www.lukeg.xyz/blog/tennis/supreme-drop-disaster.html</link>
+      <guid>https://www.lukeg.xyz/blog/tennis/supreme-drop-disaster.html</guid>
+      <pubDate>Fri, 20 Jun 2025 12:00:00 GMT</pubDate>
+      <description>A personal account of missing out on the Supreme x Yonex tennis racket drop and the subsequent Kith for Wilson experience.</description>
+    </item>
+    <item>
+      <title>The Tennis Racket Craze: Supreme and Kith's Latest Collaborations</title>
+      <link>https://www.lukeg.xyz/blog/tennis/supreme-kith-collaborations.html</link>
+      <guid>https://www.lukeg.xyz/blog/tennis/supreme-kith-collaborations.html</guid>
+      <pubDate>Mon, 16 Jun 2025 12:00:00 GMT</pubDate>
+      <description>Read about the latest tennis racket collaborations from Supreme x Yonex and Kith x Wilson.</description>
+    </item>
+  </channel>
+</rss>
