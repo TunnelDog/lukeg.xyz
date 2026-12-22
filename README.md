@@ -2,13 +2,14 @@
 
 Personal website for Luke Gamertsfelder — portfolio, blog, and poetry, built
 with vanilla HTML, CSS, and JavaScript, plus [Three.js](https://threejs.org/)
-and [GSAP](https://gsap.com/) for the interactive 3D "Luke G" hero.
+and [GSAP](https://gsap.com/) for the interactive
+3D letters.
 
 **Live site:** [lukeg.xyz](https://www.lukeg.xyz)
 
 ## Pages
 
-- `/` — Home: animated hero, about, apps and projects
+- `/` — Home: animated hero, about, apps, and projects you can try in the page
 - `/about`, `/projects` — Redirect to their sections on the home page
 - `/blog` — Blog posts
 - `/poetry` — A collection of poems
@@ -30,8 +31,9 @@ Open `index.html` directly, or serve the folder with any static file server:
 python3 -m http.server 8000
 ```
 
-Visitors don't need a build step. All the site's JavaScript is committed as one
-file, `js/dist/site.js`.
+Visitors don't need a build step. The built JavaScript is committed in `js/dist`:
+`site.js` has the 3D letters and app icons, and `demos.js` has the home page's
+project demos.
 
 ## Changing the JavaScript
 
@@ -43,8 +45,20 @@ npm install
 npm run bundle
 ```
 
-Use `npm run watch` to rebuild on every save. `npm run bake` regenerates the
-hero's letter shapes, and is only needed if the hero's text or font changes.
+Use `npm run watch` to rebuild on every save.
+
+## Common changes
+
+- **Add a poem:** copy an `<article class="poem">` in `poetry/index.html`. Give
+  your own poems `data-own`, then run `npm run bundle` so the home page's
+  e-reader picks them up.
+- **Add a blog post:** copy a file in `blog/tennis`, then add it to
+  `blog/index.html`, `blog/feed.xml` and `sitemap.xml`.
+- **Add a 3D page title:** add the words to `WORDS` in `tools/bake-letters.mjs`,
+  run `npm run bake` and `npm run bundle`, then copy the `title-scene` markup
+  from any page.
+- **Add a project demo:** write it in `js/src/demos`, list it in `main.js`
+  there, and put `<div class="demo" data-demo="name"></div>` in the project.
 
 The palette and fonts live in `css/tokens.css`. `js/src/hero/palette.js` keeps
 a copy of the colors for the 3D scene, so change both together.

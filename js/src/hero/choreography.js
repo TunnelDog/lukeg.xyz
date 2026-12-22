@@ -8,14 +8,14 @@ gsap.ticker.lagSmoothing(0);
 
 // The authored moments: the load-in and the click melt. Continuous motion
 // (idle drift, pointer stretch, scroll camera) lives in the render loop.
-export function playIntro(letters, camera, onDone) {
+export function playIntro(letters, camera, onDone, { sweep = 2.5, stagger = 0.07 } = {}) {
     const timeline = gsap.timeline({ onComplete: onDone });
 
     // The camera sweeps from a low three-quarter view round to the front.
-    timeline.to(camera, { azimuth: 0, elevation: 0, distance: 1, roll: 0, duration: 2.5, ease: 'power3.inOut' }, 0);
+    timeline.to(camera, { azimuth: 0, elevation: 0, distance: 1, roll: 0, duration: sweep, ease: 'power3.inOut' }, 0);
 
     letters.forEach((letter, index) => {
-        const at = index * 0.07;
+        const at = index * stagger;
         // Shapes fly in and settle into their slot in the word.
         timeline.to(letter.intro, {
             x: 0, y: 0, z: 0, rotX: 0, rotY: 0, rotZ: 0,

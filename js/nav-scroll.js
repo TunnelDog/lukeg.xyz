@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     prevScrollPos = currentScrollPos;
-  });
+  }, { passive: true });
 
   // Highlight the nav link for whichever section (home/about/projects) is in view
   const navLinks = document.querySelectorAll('.nav-link[data-section]');
@@ -47,17 +47,19 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   };
 
-  const observer = new IntersectionObserver((entries) => {
-    const visible = entries
-      .filter(entry => entry.isIntersecting)
-      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+  // The current section is the one crossing the middle of the screen, however
+  // tall it is. At the top, over the hero, nothing is highlighted.
+  const updateActive = () => {
+    const middle = window.innerHeight / 2;
+    const current = sections.find(section => {
+      const { top, bottom } = section.getBoundingClientRect();
+      return top <= middle && bottom > middle;
+    });
+    setActive(current ? current.id : null);
+  };
 
-    if (visible) {
-      setActive(visible.target.id);
-    }
-  }, { threshold: [0.25, 0.5, 0.75] });
-
-  sections.forEach(section => observer.observe(section));
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
 
   // Fade + rise .reveal elements into place the first time they scroll into view
   const revealTargets = document.querySelectorAll('.reveal');

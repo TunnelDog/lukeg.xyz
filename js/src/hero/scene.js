@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { createStudioEnvironment } from '../studio-env.js';
 import { createMorphGeometry, createMorphMaterial, superellipse } from './morph-geometry.js';
 import { createInput } from './input.js';
@@ -6,16 +7,19 @@ import { playIntro, playMelt, ticker } from './choreography.js';
 import { PALETTE } from './palette.js';
 import data from './letters.json';
 
-// "Luke G" as giant 3D poster letters. See docs/superpowers/specs for the
-// design. All world units are ems of the Anton font.
+// Words as 3D poster letters: "Luke G" filling the home page's hero, and the
+// titles of the other pages. See docs/superpowers/specs for the design. All
+// world units are ems of the Anton font.
 
-const FOV = 26;
+const FOV_HOME = 26;
+const FOV_TITLE = 11; // long titles need a flatter view, or the outer letters turn side-on
 const DEPTH = 0.2;
 const BEVEL = 0.016;
 const CAP_MIDDLE = 0.43; // vertical centre of the capital letters
 const WORD_HEIGHT = 0.875;
 const MAX_TALL = 1.5; // how far letters may stretch to fill a tall screen
 const MAX_TALL_PHONE = 2.7; // phones have far more height to fill
+const MAX_TALL_TITLE = 1.7;
 
 const FLOAT_HEIGHT = 0.032; // ems each letter bobs up and down
 const FLOAT_PHONE_BOOST = 2; // letters are small on phones and there's room to spare
@@ -38,7 +42,20 @@ const LETTER_SHAPES = {
     e: { a: 0.29, b: 0.29, n: 3.2 },
     G: { a: 0.27, b: 0.4, n: 2 }
 };
+const OTHER_SHAPE_CORNERS = [2, 3.2, 1.45, 2.4, 3]; // discs, squircles and diamonds, in turn
 
+// The rest of the alphabet melts into shapes sized from the letter itself.
+function shapeFor(char, index, box) {
+    if (LETTER_SHAPES[char]) return { ...LETTER_SHAPES[char], cy: 0 };
+    const halfWidth = (box.right - box.left) / 2;
+    const halfHeight = (box.top - box.bottom) / 2;
+    return {
+        a: halfWidth,
+        b: Math.min(halfHeight, Math.max(halfWidth * 1.15, halfHeight * 0.7)),
+        n: OTHER_SHAPE_CORNERS[index % OTHER_SHAPE_CORNERS.length],
+        cy: (box.top + box.bottom) / 2
+    };
+}
 
 // Where each letter's shape begins before it flies into the word.
 const INTRO_STARTS = [
@@ -49,11 +66,24 @@ const INTRO_STARTS = [
     { x: 0.95, y: 0.55, z: -0.5, rotX: 0.6, rotY: 1.8, rotZ: -0.5 }
 ];
 
-const toPoints = flat => {
+const toPoints = (flat, middle) => {
     const points = [];
-    for (let i = 0; i < flat.length; i += 2) points.push({ x: flat[i], y: flat[i + 1] - CAP_MIDDLE });
+    for (let i = 0; i < flat.length; i += 2) points.push({ x: flat[i], y: flat[i + 1] - middle });
     return points;
 };
+
+const boxOf = points => points.reduce((box, { x, y }) => ({
+    left: Math.min(box.left, x), right: Math.max(box.right, x),
+    bottom: Math.min(box.bottom, y), top: Math.max(box.top, y)
+}), { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity });
+
+// How tall a word stands and where its middle is, including any descenders.
+function measureWord(text) {
+    const ys = data.words[text].flatMap(({ char }) =>
+        data.glyphs[char].flatMap(part => part.outer.filter((_, i) => i % 2)));
+    const top = Math.max(...ys), bottom = Math.min(...ys);
+    return { middle: (top + bottom) / 2, height: top - bottom };
+}
 
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const smoothstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -72,23 +102,27 @@ function createContactShadowTexture() {
     return new THREE.CanvasTexture(canvas);
 }
 
-function buildLetters(scene) {
+function buildLetters(scene, text, middle) {
     const shadowTexture = createContactShadowTexture();
-    return data.letters.map((source, index) => {
-        const outer = toPoints(source.outer);
-        const holes = source.holes.map(toPoints);
-        const xs = outer.map(p => p.x);
-        const left = Math.min(...xs), right = Math.max(...xs);
+    return data.words[text].map((source, index) => {
+        const parts = data.glyphs[source.char].map(part => ({
+            outer: toPoints(part.outer, middle),
+            holes: part.holes.map(hole => toPoints(hole, middle))
+        }));
+        const { left, right } = boxOf(parts.flatMap(part => part.outer));
         const centre = (left + right) / 2;
-        const shape = LETTER_SHAPES[source.char];
 
-        const geometry = createMorphGeometry({
-            outer,
-            holes,
-            morphOuter: superellipse(shape.a, shape.b, shape.n, outer.length, centre, 0),
-            depth: DEPTH,
-            bevel: BEVEL
+        const geometries = parts.map(part => {
+            const shape = shapeFor(source.char, index, boxOf(part.outer));
+            return createMorphGeometry({
+                ...part,
+                morphOuter: superellipse(shape.a, shape.b, shape.n, part.outer.length, centre, shape.cy),
+                depth: DEPTH,
+                bevel: BEVEL
+            });
         });
+        const geometry = geometries.length > 1 ? mergeGeometries(geometries) : geometries[0];
+        geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3);
         const material = createMorphMaterial(PALETTE.wisteria);
         const mesh = new THREE.Mesh(geometry, material);
 
@@ -135,7 +169,21 @@ export function initHero() {
     const hero = document.getElementById('home');
     const canvas = document.getElementById('hero-canvas');
     if (!hero || !canvas) return;
+    createWordScene({ hero, canvas, text: 'Luke G', middle: CAP_MIDDLE, wordHeight: WORD_HEIGHT, isHome: true });
+}
 
+// Gives a page's <h1> the same letters as the home page. The markup is
+// <div class="title-scene" data-word="Blog"><canvas></canvas><h1>Blog</h1></div>,
+// and data-word has to be in the WORDS list of tools/bake-letters.mjs.
+export function initTitle(hero) {
+    const text = hero.dataset.word;
+    if (!data.words[text]) throw new Error(`"${text}" isn't in letters.json. Add it to tools/bake-letters.mjs and run npm run bake.`);
+    const { middle, height } = measureWord(text);
+    createWordScene({ hero, canvas: hero.querySelector('canvas'), text, middle, wordHeight: height, isHome: false });
+}
+
+function createWordScene({ hero, canvas, text, middle, wordHeight, isHome }) {
+    const fov = isHome ? FOV_HOME : FOV_TITLE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
 
@@ -161,14 +209,14 @@ export function initHero() {
     key.position.set(-1.5, 3, 4);
     scene.add(key);
 
-    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 60);
+    const camera = new THREE.PerspectiveCamera(fov, 1, 0.05, 120);
 
     // Rest values; the intro starts away from these and tweens back.
     const view = { azimuth: 0, elevation: 0, distance: 1, roll: 0 };
     const parallax = { x: 0, y: 0 };
-    const layout = { distance: 5, tall: 1, width: 1, height: 1, shift: 0, wordWidth: 1 };
+    const layout = { distance: 5, tall: 1, width: 1, height: 1, shift: 0, wordWidth: 1, pixelsPerEm: 1 };
 
-    const letters = buildLetters(scene);
+    const letters = buildLetters(scene, text, middle);
 
     const totalAdvance = letters.reduce((sum, l) => sum + l.advance + l.spaceBefore, 0);
     const lettersAdvance = letters.reduce((sum, l) => sum + l.advance, 0);
@@ -177,7 +225,26 @@ export function initHero() {
     const raw = new THREE.Vector3();
     let scrollEased = 0;
 
-    function fit() {
+    // Page titles fill their box from the left. The canvas reaches past the box
+    // on every side, so letters can float and melt without being cut off.
+    function fitTitle() {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        if (!width || !height) return;
+        layout.width = width;
+        layout.height = height;
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+
+        const pixelsPerEm = Math.min(hero.clientWidth / totalAdvance, hero.clientHeight / wordHeight);
+        layout.pixelsPerEm = pixelsPerEm;
+        layout.tall = clamp(hero.clientHeight / (wordHeight * pixelsPerEm), 1, MAX_TALL_TITLE);
+        layout.distance = height / (2 * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * pixelsPerEm);
+        const shiftX = (hero.clientWidth - totalAdvance * pixelsPerEm) / 2;
+        camera.setViewOffset(width, height, shiftX, 0, width, height);
+    }
+
+    function fitHome() {
         const width = hero.clientWidth;
         const height = hero.clientHeight;
         if (!width || !height) return;
@@ -198,13 +265,16 @@ export function initHero() {
         const region = bottom - top;
 
         const fitWidth = (width * (width < 720 ? 0.94 : 0.88)) / totalAdvance;
-        const fitHeight = region / WORD_HEIGHT;
+        const fitHeight = region / wordHeight;
         const pixelsPerEm = Math.min(fitWidth, fitHeight);
-        layout.tall = clamp(region / (WORD_HEIGHT * pixelsPerEm), 1, width < 720 ? MAX_TALL_PHONE : MAX_TALL);
-        layout.distance = height / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * pixelsPerEm);
+        layout.pixelsPerEm = width / totalAdvance;
+        layout.tall = clamp(region / (wordHeight * pixelsPerEm), 1, width < 720 ? MAX_TALL_PHONE : MAX_TALL);
+        layout.distance = height / (2 * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * pixelsPerEm);
         layout.shift = height / 2 - (top + bottom) / 2;
         camera.setViewOffset(width, height, 0, layout.shift, width, height);
     }
+
+    const fit = isHome ? fitHome : fitTitle;
 
     function placeLetters(time, dt, input) {
         const progress = scrollEased;
@@ -214,7 +284,7 @@ export function initHero() {
         const weights = letters.map(letter => {
             let weight = 1 + letter.kick.value;
             if (input && input.hasPointer && !prefersReducedMotion && progress < 0.3) {
-                const px = (input.x - letter.screen.centre) / (layout.width * 0.5) * (layout.wordWidth * 0.5);
+                const px = (input.x - letter.screen.centre) / layout.pixelsPerEm;
                 weight += STRETCH_AMOUNT * Math.exp(-(px * px) / (STRETCH_REACH * STRETCH_REACH));
             }
             return weight;
@@ -239,7 +309,7 @@ export function initHero() {
             const part = isRight ? 0.75 : -0.85;
             const drift = prefersReducedMotion ? 0 : 1;
             // Each letter bobs and sways on its own slow rhythm.
-            const floatHeight = FLOAT_HEIGHT * (layout.width < 720 ? FLOAT_PHONE_BOOST : 1);
+            const floatHeight = FLOAT_HEIGHT * (isHome && layout.width < 720 ? FLOAT_PHONE_BOOST : 1);
             const floatY = Math.sin(time * 0.9 + letter.seed) * floatHeight * drift;
             const floatX = Math.cos(time * 0.6 + letter.seed * 1.3) * FLOAT_HEIGHT * 0.3 * drift;
             const swayY = Math.sin(time * 0.55 + letter.seed) * FLOAT_SWAY * drift;
@@ -258,7 +328,7 @@ export function initHero() {
             letter.pivot.rotation.set(intro.rotX + swayX, intro.rotY + swayY, intro.rotZ + swayZ);
             letter.pivot.scale.set(letter.width, layout.tall * squash, 1);
 
-            const floor = -(WORD_HEIGHT / 2) * layout.tall - 0.02;
+            const floor = -(wordHeight / 2) * layout.tall - 0.02;
             const lift = clamp(1 - (Math.abs(intro.y) + Math.abs(intro.z)) * 1.2, 0, 1);
             letter.shadow.position.set(letter.pivot.position.x, floor, intro.z + 0.02);
             // The shadow spreads and fades a little as the letter rises.
@@ -291,7 +361,7 @@ export function initHero() {
         letters.forEach(letter => {
             letter.pivot.updateMatrixWorld();
             const halfWidth = (letter.glyphWidth / 2) * letter.width;
-            const halfHeight = (WORD_HEIGHT / 2) * layout.tall;
+            const halfHeight = (wordHeight / 2) * layout.tall;
             const project = (x, y) => {
                 raw.set(letter.pivot.position.x + x, letter.pivot.position.y + y, DEPTH / 2).project(camera);
                 return {
@@ -338,6 +408,8 @@ export function initHero() {
     }
 
     const input = createInput(hero, {
+        area: canvas,
+        followScroll: isHome,
         onSelect(x, y) {
             const letter = letterAt(x, y);
             if (letter && !introPlaying) playMelt(letter);
@@ -358,15 +430,17 @@ export function initHero() {
     if (input.scroll < 0.5) {
         // Start as scattered shapes, seen from a low three-quarter angle.
         introPlaying = true;
-        view.azimuth = -0.85;
-        view.elevation = -0.3;
-        view.distance = 1.22;
-        view.roll = -0.1;
+        // Page titles do a smaller, quicker version that stays inside their box.
+        view.azimuth = isHome ? -0.85 : -0.35;
+        view.elevation = isHome ? -0.3 : -0.12;
+        view.distance = isHome ? 1.22 : 1;
+        view.roll = isHome ? -0.1 : 0;
+        const travel = isHome ? 1 : 0.3;
         letters.forEach(letter => {
-            Object.assign(letter.intro, letter.start);
+            for (const axis in letter.start) letter.intro[axis] = letter.start[axis] * travel;
             letter.morph.value = 1;
         });
-        playIntro(letters, view, () => { introPlaying = false; });
+        playIntro(letters, view, () => { introPlaying = false; }, isHome ? {} : { sweep: 1.4, stagger: 0.035 });
     }
 
     let lastTime = performance.now();
@@ -392,7 +466,7 @@ export function initHero() {
         measureLetters();
 
         // Fades into the page background as the camera passes through the name.
-        canvas.style.opacity = String(1 - smoothstep(0.3, 0.72, scrollEased));
+        if (isHome) canvas.style.opacity = String(1 - smoothstep(0.3, 0.72, scrollEased));
         // The letters pass behind the caption on the way, so it clears first.
         if (caption) caption.style.opacity = String(1 - smoothstep(0.01, 0.16, input.scroll));
 

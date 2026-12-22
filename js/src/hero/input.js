@@ -1,17 +1,18 @@
 // Collects pointer and scroll input into one object the render loop reads.
 // Touch has no hover, so only mouse movement drives the letter stretch.
-export function createInput(hero, { onSelect }) {
+// Positions are measured within `area`, which can be larger than the hero.
+export function createInput(hero, { onSelect, area = hero, followScroll = true }) {
     const input = {
         hasPointer: false,
-        x: 0, // CSS pixels within the hero
+        x: 0, // CSS pixels within the area
         y: 0,
         nx: 0, // -1..1 across the hero
         ny: 0,
         scroll: 0 // 0 at the top of the page, 1 once the hero has scrolled away
     };
 
-    let rect = hero.getBoundingClientRect();
-    const measure = () => { rect = hero.getBoundingClientRect(); };
+    let rect = area.getBoundingClientRect();
+    const measure = () => { rect = area.getBoundingClientRect(); };
 
     function place(event) {
         measure();
@@ -50,6 +51,7 @@ export function createInput(hero, { onSelect }) {
     });
 
     input.readScroll = () => {
+        if (!followScroll) return;
         const height = hero.offsetHeight || 1;
         input.scroll = Math.min(Math.max(window.scrollY / height, 0), 1);
     };
