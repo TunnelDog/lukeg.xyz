@@ -466,6 +466,11 @@ body {
   cursor: pointer;
   border-radius: 22%;
   outline-offset: 6px;
+  /* Browser dark modes can paint the page's light background behind an icon,
+     which shows as a white square. Clipping to text (there is none) hides any
+     background color they add. */
+  background: transparent !important;
+  background-clip: text !important;
 }
 
 .app-icon img {
